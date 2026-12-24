@@ -15,8 +15,14 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/v1/server/{server}/role-group")
@@ -66,8 +72,30 @@ public class DiscordRoleGroupController {
                                                     @RequestBody DiscordRoleGroupCreationModel creationModel) {
         DiscordServer discordServer = discordServerService.getOrCreate(serverId);
 
-        DiscordRole discordRole = discordRoleService.loadOrCreate(discordServer, creationModel.getDiscordRole().getId());
-        DiscordRole roleModel = discordRoleService.loadOrCreate(discordServer, creationModel.getRoleGroup().getId());
+        long discordRoleId = creationModel.getDiscordRole().getId();
+        long roleGroupId = creationModel.getRoleGroup().getId();
+
+        if (discordRoleId <= 0 || roleGroupId <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Role IDs must be positive Discord role IDs.");
+        }
+
+        if (discordRoleId == roleGroupId) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A role cannot be its own role group.");
+        }
+
+        List<DiscordRoleGroup> existingGroups = discordRoleGroupService.loadEntitiesByDiscordServer(discordServer);
+
+        if (isDuplicate(existingGroups, discordRoleId, roleGroupId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This role group already exists.");
+        }
+
+        if (createsCycle(existingGroups, discordRoleId, roleGroupId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "This role group creates a circular dependency between roles.");
+        }
+
+        DiscordRole discordRole = discordRoleService.loadOrCreate(discordServer, discordRoleId);
+        DiscordRole roleModel = discordRoleService.loadOrCreate(discordServer, roleGroupId);
 
         if (!discordRole.getDiscordServer().equals(discordServer) || !roleModel.getDiscordServer().equals(discordServer)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -75,5 +103,35 @@ public class DiscordRoleGroupController {
 
         return discordRoleGroupService.createEntity(new DiscordRoleGroupInitializeModel(discordRole, roleModel)
                 .fromCreationModel(creationModel)).toModel();
+    }
+
+    static boolean isDuplicate(List<DiscordRoleGroup> existingGroups, long discordRoleId, long roleGroupId) {
+        return existingGroups.stream().anyMatch(group ->
+                group.getDiscordRole().getId() == discordRoleId && group.getRoleGroup().getId() == roleGroupId);
+    }
+
+    static boolean createsCycle(List<DiscordRoleGroup> existingGroups, long discordRoleId, long roleGroupId) {
+        Map<Long, Set<Long>> adjacency = new HashMap<>();
+        for (DiscordRoleGroup group : existingGroups) {
+            adjacency.computeIfAbsent(group.getDiscordRole().getId(), k -> new HashSet<>())
+                    .add(group.getRoleGroup().getId());
+        }
+
+        Deque<Long> pending = new ArrayDeque<>();
+        Set<Long> visited = new HashSet<>();
+        pending.push(roleGroupId);
+
+        while (!pending.isEmpty()) {
+            long current = pending.pop();
+            if (current == discordRoleId) {
+                return true;
+            }
+            if (!visited.add(current)) {
+                continue;
+            }
+            pending.addAll(adjacency.getOrDefault(current, Set.of()));
+        }
+
+        return false;
     }
 }
