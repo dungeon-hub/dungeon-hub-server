@@ -104,8 +104,8 @@ class SkillEventRepositoryTest {
 
     @Test
     void participantsCanBeJoinedAndQueried() {
-        participantRepository.save(new SkillEventParticipant(event, firstUser, UUID.randomUUID(), null));
-        participantRepository.save(new SkillEventParticipant(event, secondUser, UUID.randomUUID(), null));
+        participantRepository.save(new SkillEventParticipant(event, firstUser, UUID.randomUUID()));
+        participantRepository.save(new SkillEventParticipant(event, secondUser, UUID.randomUUID()));
         entityManager.flush();
         entityManager.clear();
 
@@ -118,17 +118,17 @@ class SkillEventRepositoryTest {
 
     @Test
     void duplicateParticipantIsRejected() {
-        participantRepository.save(new SkillEventParticipant(event, firstUser, UUID.randomUUID(), null));
+        participantRepository.save(new SkillEventParticipant(event, firstUser, UUID.randomUUID()));
         entityManager.flush();
 
-        var duplicate = new SkillEventParticipant(event, firstUser, UUID.randomUUID(), null);
+        var duplicate = new SkillEventParticipant(event, firstUser, UUID.randomUUID());
         assertThrows(DataIntegrityViolationException.class, () -> participantRepository.saveAndFlush(duplicate));
     }
 
     @Test
     void leavingEventRemovesParticipant() {
-        participantRepository.save(new SkillEventParticipant(event, firstUser, UUID.randomUUID(), null));
-        participantRepository.save(new SkillEventParticipant(event, secondUser, UUID.randomUUID(), null));
+        participantRepository.save(new SkillEventParticipant(event, firstUser, UUID.randomUUID()));
+        participantRepository.save(new SkillEventParticipant(event, secondUser, UUID.randomUUID()));
         entityManager.flush();
         entityManager.clear();
 

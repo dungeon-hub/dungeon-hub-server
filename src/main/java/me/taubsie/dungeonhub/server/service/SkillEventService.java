@@ -94,10 +94,6 @@ public class SkillEventService implements EntityService<SkillEvent, SkillEventMo
             skillEvent.setStatus(updateModel.getStatus());
         }
 
-        if (updateModel.getDiscordMessageId() != null) {
-            skillEvent.setDiscordMessageId(updateModel.getDiscordMessageId());
-        }
-
         if (updateModel.getDiscordEventId() != null) {
             skillEvent.setDiscordEventId(updateModel.getDiscordEventId());
         }

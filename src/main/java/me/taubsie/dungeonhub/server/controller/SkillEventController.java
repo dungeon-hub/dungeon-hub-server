@@ -16,6 +16,7 @@ import net.dungeonhub.model.skill_event.SkillEventJoinModel;
 import net.dungeonhub.model.skill_event.SkillEventModel;
 import net.dungeonhub.model.skill_event.SkillEventParticipantModel;
 import net.dungeonhub.model.skill_event.SkillEventParticipantUpdateModel;
+import net.dungeonhub.model.skill_event.SkillEventProfileSelectModel;
 import net.dungeonhub.model.skill_event.SkillEventUpdateModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -188,6 +189,35 @@ public class SkillEventController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         return skillEventParticipantService.updateResult(participant, updateModel).toModel();
+    }
+
+    /**
+     * Selects the SkyBlock profile of a participant. Only possible while the event is still
+     * SCHEDULED; once the event starts, the profile is frozen for the rest of the event.
+     * The bot calls this when a participant picks a profile in the management menu of the
+     * event announcement.
+     */
+    @PutMapping("{id}/participants/{user}/profile")
+    public SkillEventParticipantModel selectProfile(@PathVariable("server") long serverId, @PathVariable long id,
+                                                    @PathVariable("user") long userId,
+                                                    @RequestBody SkillEventProfileSelectModel selectModel) {
+        SkillEvent skillEvent = loadSkillEvent(serverId, id);
+
+        if (skillEvent.getStatus() != SkillEventStatus.SCHEDULED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "The profile can only be changed before the event starts.");
+        }
+
+        if (selectModel.getProfileId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No profile selected.");
+        }
+
+        DiscordUser user = discordUserService.loadEntityById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        SkillEventParticipant participant = skillEventParticipantService.findByEventAndUser(skillEvent, user)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "You haven't joined this event."));
+
+        return skillEventParticipantService.selectProfile(participant, selectModel.getProfileId()).toModel();
     }
 
     private SkillEvent loadSkillEvent(long serverId, long id) {

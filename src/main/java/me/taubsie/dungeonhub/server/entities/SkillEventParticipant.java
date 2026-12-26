@@ -43,8 +43,8 @@ public class SkillEventParticipant implements net.dungeonhub.structure.entity.En
 
     @Setter
     @Nullable
-    @Column(name = "preferred_profile_id", length = 36)
-    private UUID preferredProfileId;
+    @Column(name = "selected_profile_id", length = 36)
+    private UUID selectedProfileId;
 
     @Column(name = "joined_at", nullable = false)
     private Instant joinedAt;
@@ -58,11 +58,6 @@ public class SkillEventParticipant implements net.dungeonhub.structure.entity.En
     @Nullable
     @Column(name = "starting_snapshot_at")
     private Instant startingSnapshotAt;
-
-    @Setter
-    @Nullable
-    @Column(name = "starting_profile_id", length = 36)
-    private UUID startingProfileId;
 
     @Setter
     @Nullable
@@ -90,19 +85,17 @@ public class SkillEventParticipant implements net.dungeonhub.structure.entity.En
     @Column(name = "result_reason")
     private SkillEventResultReason resultReason;
 
-    public SkillEventParticipant(SkillEvent event, DiscordUser user, UUID uuid, @Nullable UUID preferredProfileId) {
+    public SkillEventParticipant(SkillEvent event, DiscordUser user, UUID uuid) {
         this.event = event;
         this.user = user;
         this.uuid = uuid;
-        this.preferredProfileId = preferredProfileId;
         this.joinedAt = Instant.now();
         this.resultStatus = SkillEventResultStatus.PENDING;
     }
 
     @Override
     public @NotNull SkillEventParticipantModel toModel() {
-        return new SkillEventParticipantModel(id, event.toModel(), user.toModel(), uuid, preferredProfileId, joinedAt,
-                startingXp, startingSnapshotAt, startingProfileId, endingXp, endingSnapshotAt, gainedXp, resultStatus,
-                resultReason);
+        return new SkillEventParticipantModel(id, event.toModel(), user.toModel(), uuid, selectedProfileId, joinedAt,
+                startingXp, startingSnapshotAt, endingXp, endingSnapshotAt, gainedXp, resultStatus, resultReason);
     }
 }

@@ -33,7 +33,7 @@ public class SkillEventParticipantService {
 
     public @NotNull SkillEventParticipant join(SkillEvent event, DiscordUser user) {
         return skillEventParticipantRepository.save(
-                new SkillEventParticipant(event, user, user.getMinecraftId(), user.getPrimarySkyblockProfile())
+                new SkillEventParticipant(event, user, user.getMinecraftId())
         );
     }
 
@@ -42,18 +42,24 @@ public class SkillEventParticipantService {
         skillEventParticipantRepository.deleteByEventAndUser(event, user);
     }
 
+    public @NotNull SkillEventParticipant selectProfile(@NotNull SkillEventParticipant participant,
+                                                        @NotNull java.util.UUID profileId) {
+        participant.setSelectedProfileId(profileId);
+        return skillEventParticipantRepository.save(participant);
+    }
+
     public @NotNull SkillEventParticipant updateResult(@NotNull SkillEventParticipant participant,
                                                        @NotNull SkillEventParticipantUpdateModel updateModel) {
+        if (updateModel.getSelectedProfileId() != null) {
+            participant.setSelectedProfileId(updateModel.getSelectedProfileId());
+        }
+
         if (updateModel.getStartingXp() != null) {
             participant.setStartingXp(updateModel.getStartingXp());
         }
 
         if (updateModel.getStartingSnapshotAt() != null) {
             participant.setStartingSnapshotAt(updateModel.getStartingSnapshotAt());
-        }
-
-        if (updateModel.getStartingProfileId() != null) {
-            participant.setStartingProfileId(updateModel.getStartingProfileId());
         }
 
         if (updateModel.getEndingXp() != null) {

@@ -63,11 +63,6 @@ public class SkillEvent implements net.dungeonhub.structure.entity.Entity<SkillE
 
     @Setter
     @Nullable
-    @Column(name = "discord_message_id")
-    private Long discordMessageId;
-
-    @Setter
-    @Nullable
     @Column(name = "discord_event_id")
     private Long discordEventId;
 
@@ -87,6 +82,6 @@ public class SkillEvent implements net.dungeonhub.structure.entity.Entity<SkillE
     @Override
     public @NotNull SkillEventModel toModel() {
         return new SkillEventModel(id, discordServer.toModel(), name, skill, status, createdAt, startAt, endAt,
-                createdBy, channelId, discordMessageId, discordEventId);
+                createdBy, channelId, discordEventId);
     }
 }
