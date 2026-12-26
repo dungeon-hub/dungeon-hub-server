@@ -154,7 +154,14 @@ public class SkillEventController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You have already joined this event.");
         }
 
-        return skillEventParticipantService.join(skillEvent, user).toModel();
+        SkillEventParticipant participant = skillEventParticipantService.join(skillEvent, user);
+
+        // joining happens through the profile picker of the bot, so a profile is always selected
+        if (joinModel != null && joinModel.getProfileId() != null) {
+            participant = skillEventParticipantService.selectProfile(participant, joinModel.getProfileId());
+        }
+
+        return participant.toModel();
     }
 
     @PostMapping("{id}/leave")
