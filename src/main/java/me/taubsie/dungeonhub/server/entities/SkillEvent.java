@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import net.dungeonhub.enums.SkillEventStatus;
+import net.dungeonhub.enums.SkillEventType;
 import net.dungeonhub.model.skill_event.SkillEventModel;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
@@ -35,8 +36,9 @@ public class SkillEvent implements net.dungeonhub.structure.entity.Entity<SkillE
     private String name;
 
     @Setter
+    @Enumerated(EnumType.STRING)
     @Column(name = "skill", nullable = false, length = 50)
-    private String skill;
+    private SkillEventType skill;
 
     @Setter
     @Enumerated
@@ -66,7 +68,7 @@ public class SkillEvent implements net.dungeonhub.structure.entity.Entity<SkillE
     @Column(name = "discord_event_id")
     private Long discordEventId;
 
-    public SkillEvent(DiscordServer discordServer, String name, String skill, Instant startAt, Instant endAt,
+    public SkillEvent(DiscordServer discordServer, String name, SkillEventType skill, Instant startAt, Instant endAt,
                       long createdBy, long channelId) {
         this.discordServer = discordServer;
         this.name = name;

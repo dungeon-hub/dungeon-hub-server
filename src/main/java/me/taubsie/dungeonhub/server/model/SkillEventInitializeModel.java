@@ -3,6 +3,7 @@ package me.taubsie.dungeonhub.server.model;
 import lombok.AllArgsConstructor;
 import me.taubsie.dungeonhub.server.entities.DiscordServer;
 import me.taubsie.dungeonhub.server.entities.SkillEvent;
+import net.dungeonhub.enums.SkillEventType;
 import net.dungeonhub.model.skill_event.SkillEventCreationModel;
 import net.dungeonhub.model.skill_event.SkillEventModel;
 import net.dungeonhub.structure.model.InitializeModel;
@@ -14,7 +15,7 @@ import java.time.Instant;
 public class SkillEventInitializeModel implements InitializeModel<SkillEvent, SkillEventModel, SkillEventCreationModel> {
     private final DiscordServer discordServer;
     private String name;
-    private String skill;
+    private SkillEventType skill;
     private Instant startAt;
     private Instant endAt;
     private long createdBy;

@@ -6,6 +6,7 @@ import me.taubsie.dungeonhub.server.entities.SkillEvent;
 import me.taubsie.dungeonhub.server.entities.SkillEventParticipant;
 import net.dungeonhub.enums.SkillEventResultStatus;
 import net.dungeonhub.enums.SkillEventStatus;
+import net.dungeonhub.enums.SkillEventType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -71,7 +72,7 @@ class SkillEventRepositoryTest {
         firstUser = entityManager.find(DiscordUser.class, 1L);
         secondUser = entityManager.find(DiscordUser.class, 2L);
 
-        event = skillEventRepository.save(new SkillEvent(server, "Farming Competition", "farming", START, END, 1L, 100L));
+        event = skillEventRepository.save(new SkillEvent(server, "Farming Competition", SkillEventType.FarmingSkill, START, END, 1L, 100L));
         entityManager.flush();
         entityManager.clear();
 
@@ -86,7 +87,7 @@ class SkillEventRepositoryTest {
         var persisted = skillEventRepository.findById(event.getId()).orElseThrow();
 
         assertEquals("Farming Competition", persisted.getName());
-        assertEquals("farming", persisted.getSkill());
+        assertEquals(SkillEventType.FarmingSkill, persisted.getSkill());
         assertEquals(SkillEventStatus.SCHEDULED, persisted.getStatus());
         assertEquals(START, persisted.getStartAt());
         assertEquals(END, persisted.getEndAt());

@@ -90,7 +90,7 @@ public class SkillEventController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The event name is too long.");
         }
 
-        if (creationModel.getSkill() == null || creationModel.getSkill().isBlank()) {
+        if (creationModel.getSkill() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The skill must not be empty.");
         }
 
