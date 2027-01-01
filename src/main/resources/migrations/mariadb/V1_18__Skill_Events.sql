@@ -3,7 +3,7 @@ use `dungeon-hub`;
 create table skill_event
 (
     id                BIGINT AUTO_INCREMENT NOT NULL PRIMARY KEY,
-    server_id         BIGINT                NOT NULL REFERENCES server (id),
+    server_id         BIGINT                NOT NULL REFERENCES server (id) ON DELETE CASCADE,
     name              VARCHAR(100)          NOT NULL,
     skill             VARCHAR(50)           NOT NULL,
     status            INT                   NOT NULL,
@@ -18,8 +18,8 @@ create table skill_event
 create table skill_event_participant
 (
     id                  BIGINT AUTO_INCREMENT NOT NULL PRIMARY KEY,
-    event_id            BIGINT                NOT NULL REFERENCES skill_event (id),
-    user_id             BIGINT                NOT NULL REFERENCES discord_user (id),
+    event_id            BIGINT                NOT NULL REFERENCES skill_event (id) ON DELETE CASCADE,
+    user_id             BIGINT                NOT NULL REFERENCES discord_user (id) ON DELETE CASCADE,
     uuid                UUID                  NOT NULL,
     selected_profile_id UUID,
     joined_at           TIMESTAMP             NOT NULL,

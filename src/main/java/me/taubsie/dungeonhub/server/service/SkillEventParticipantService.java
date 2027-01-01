@@ -7,11 +7,13 @@ import me.taubsie.dungeonhub.server.entities.SkillEventParticipant;
 import me.taubsie.dungeonhub.server.repositories.SkillEventParticipantRepository;
 import net.dungeonhub.model.skill_event.SkillEventParticipantUpdateModel;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @AllArgsConstructor
@@ -31,10 +33,11 @@ public class SkillEventParticipantService {
         return skillEventParticipantRepository.existsByEventAndUser(event, user);
     }
 
-    public @NotNull SkillEventParticipant join(SkillEvent event, DiscordUser user) {
-        return skillEventParticipantRepository.save(
-                new SkillEventParticipant(event, user, user.getMinecraftId())
-        );
+    public @NotNull SkillEventParticipant join(SkillEvent event, DiscordUser user, @Nullable UUID profileId) {
+        SkillEventParticipant participant = new SkillEventParticipant(event, user, user.getMinecraftId());
+        participant.setSelectedProfileId(profileId);
+
+        return skillEventParticipantRepository.save(participant);
     }
 
     @Transactional
@@ -50,7 +53,9 @@ public class SkillEventParticipantService {
 
     public @NotNull SkillEventParticipant updateResult(@NotNull SkillEventParticipant participant,
                                                        @NotNull SkillEventParticipantUpdateModel updateModel) {
-        if (updateModel.getSelectedProfileId() != null) {
+        // the profile can only be set initially; changing an existing profile is reserved for
+        // the scheduled-only profile endpoint
+        if (updateModel.getSelectedProfileId() != null && participant.getSelectedProfileId() == null) {
             participant.setSelectedProfileId(updateModel.getSelectedProfileId());
         }
 

@@ -13,6 +13,8 @@ import net.dungeonhub.structure.entity.EntityService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -81,9 +83,13 @@ public class SkillEventService implements EntityService<SkillEvent, SkillEventMo
             skillEvent.setSkill(updateModel.getSkill());
         }
 
-        if (updateModel.getStartAt() != null && updateModel.getDurationMinutes() != null) {
-            skillEvent.setStartAt(updateModel.getStartAt());
-            skillEvent.setEndAt(updateModel.getStartAt().plusSeconds(updateModel.getDurationMinutes() * 60));
+        if (updateModel.getStartAt() != null || updateModel.getDurationMinutes() != null) {
+            Instant startAt = updateModel.getStartAt() != null ? updateModel.getStartAt() : skillEvent.getStartAt();
+            long durationMinutes = updateModel.getDurationMinutes() != null ? updateModel.getDurationMinutes()
+                    : Duration.between(skillEvent.getStartAt(), skillEvent.getEndAt()).toMinutes();
+
+            skillEvent.setStartAt(startAt);
+            skillEvent.setEndAt(startAt.plusSeconds(durationMinutes * 60));
         }
 
         if (updateModel.getChannelId() != null) {

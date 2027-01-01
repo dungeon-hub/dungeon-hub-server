@@ -109,6 +109,12 @@ public class SkillEventController {
                                             @RequestBody SkillEventUpdateModel updateModel) {
         SkillEvent skillEvent = loadSkillEvent(serverId, id);
 
+        if (updateModel.getDurationMinutes() != null
+                && (updateModel.getDurationMinutes() <= 0
+                || updateModel.getDurationMinutes() > MAX_DURATION_DAYS * 24 * 60)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The duration is invalid.");
+        }
+
         return skillEventService.update(skillEvent, updateModel).toModel();
     }
 
@@ -143,14 +149,8 @@ public class SkillEventController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You have already joined this event.");
         }
 
-        SkillEventParticipant participant = skillEventParticipantService.join(skillEvent, user);
-
-        // joining happens through the profile picker of the bot, so a profile is always selected
-        if (joinModel != null && joinModel.getProfileId() != null) {
-            participant = skillEventParticipantService.selectProfile(participant, joinModel.getProfileId());
-        }
-
-        return participant.toModel();
+        return skillEventParticipantService.join(skillEvent, user,
+                joinModel != null ? joinModel.getProfileId() : null).toModel();
     }
 
     @PostMapping("{id}/leave")
@@ -183,6 +183,12 @@ public class SkillEventController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         SkillEventParticipant participant = skillEventParticipantService.findByEventAndUser(skillEvent, user)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        if (updateModel.getSelectedProfileId() != null && participant.getSelectedProfileId() != null
+                && !participant.getSelectedProfileId().equals(updateModel.getSelectedProfileId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "The profile can only be changed before the event starts.");
+        }
 
         return skillEventParticipantService.updateResult(participant, updateModel).toModel();
     }
