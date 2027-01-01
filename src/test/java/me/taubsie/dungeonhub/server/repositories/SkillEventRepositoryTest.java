@@ -88,7 +88,7 @@ class SkillEventRepositoryTest {
 
         assertEquals("Farming Competition", persisted.getName());
         assertEquals(SkillEventType.FarmingSkill, persisted.getSkill());
-        assertEquals(SkillEventStatus.SCHEDULED, persisted.getStatus());
+        assertEquals(SkillEventStatus.Scheduled, persisted.getStatus());
         assertEquals(START, persisted.getStartAt());
         assertEquals(END, persisted.getEndAt());
         assertEquals(1L, persisted.getCreatedBy());
@@ -98,8 +98,8 @@ class SkillEventRepositoryTest {
     @Test
     void eventsCanBeQueriedByServerAndStatus() {
         assertEquals(1, skillEventRepository.findAllByDiscordServer(server).size());
-        assertEquals(1, skillEventRepository.findAllByDiscordServerAndStatus(server, SkillEventStatus.SCHEDULED).size());
-        assertEquals(0, skillEventRepository.findAllByDiscordServerAndStatus(server, SkillEventStatus.ACTIVE).size());
+        assertEquals(1, skillEventRepository.findAllByDiscordServerAndStatus(server, SkillEventStatus.Scheduled).size());
+        assertEquals(0, skillEventRepository.findAllByDiscordServerAndStatus(server, SkillEventStatus.Active).size());
         assertTrue(skillEventRepository.findByIdAndDiscordServer(event.getId(), server).isPresent());
     }
 
@@ -113,7 +113,7 @@ class SkillEventRepositoryTest {
         assertEquals(2, participantRepository.findAllByEvent(event).size());
         assertTrue(participantRepository.existsByEventAndUser(event, firstUser));
         assertTrue(participantRepository.findByEventAndUser(event, secondUser).isPresent());
-        assertEquals(SkillEventResultStatus.PENDING,
+        assertEquals(SkillEventResultStatus.Pending,
                 participantRepository.findByEventAndUser(event, firstUser).orElseThrow().getResultStatus());
     }
 

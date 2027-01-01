@@ -90,7 +90,7 @@ public class SkillEventParticipant implements net.dungeonhub.structure.entity.En
         this.user = user;
         this.uuid = uuid;
         this.joinedAt = Instant.now();
-        this.resultStatus = SkillEventResultStatus.PENDING;
+        this.resultStatus = SkillEventResultStatus.Pending;
     }
 
     @Override

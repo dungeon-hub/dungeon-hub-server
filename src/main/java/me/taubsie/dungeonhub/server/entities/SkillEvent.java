@@ -73,7 +73,7 @@ public class SkillEvent implements net.dungeonhub.structure.entity.Entity<SkillE
         this.discordServer = discordServer;
         this.name = name;
         this.skill = skill;
-        this.status = SkillEventStatus.SCHEDULED;
+        this.status = SkillEventStatus.Scheduled;
         this.createdAt = Instant.now();
         this.startAt = startAt;
         this.endAt = endAt;

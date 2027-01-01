@@ -139,7 +139,7 @@ public class SkillEventController {
                                                 Authentication authentication) {
         SkillEvent skillEvent = loadSkillEvent(serverId, id);
 
-        if (skillEvent.getStatus() != SkillEventStatus.SCHEDULED) {
+        if (skillEvent.getStatus() != SkillEventStatus.Scheduled) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This event can't be joined anymore.");
         }
 
@@ -170,7 +170,7 @@ public class SkillEventController {
                                                  Authentication authentication) {
         SkillEvent skillEvent = loadSkillEvent(serverId, id);
 
-        if (skillEvent.getStatus() != SkillEventStatus.SCHEDULED) {
+        if (skillEvent.getStatus() != SkillEventStatus.Scheduled) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You can only leave an event before it starts.");
         }
 
@@ -210,7 +210,7 @@ public class SkillEventController {
                                                     @RequestBody SkillEventProfileSelectModel selectModel) {
         SkillEvent skillEvent = loadSkillEvent(serverId, id);
 
-        if (skillEvent.getStatus() != SkillEventStatus.SCHEDULED) {
+        if (skillEvent.getStatus() != SkillEventStatus.Scheduled) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "The profile can only be changed before the event starts.");
         }
