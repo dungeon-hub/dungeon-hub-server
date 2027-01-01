@@ -5,19 +5,9 @@ import me.taubsie.dungeonhub.server.entities.DiscordUser;
 import me.taubsie.dungeonhub.server.entities.SkillEvent;
 import me.taubsie.dungeonhub.server.entities.SkillEventParticipant;
 import me.taubsie.dungeonhub.server.model.SkillEventInitializeModel;
-import me.taubsie.dungeonhub.server.service.AuthenticationService;
-import me.taubsie.dungeonhub.server.service.DiscordServerService;
-import me.taubsie.dungeonhub.server.service.DiscordUserService;
-import me.taubsie.dungeonhub.server.service.SkillEventParticipantService;
-import me.taubsie.dungeonhub.server.service.SkillEventService;
+import me.taubsie.dungeonhub.server.service.*;
 import net.dungeonhub.enums.SkillEventStatus;
-import net.dungeonhub.model.skill_event.SkillEventCreationModel;
-import net.dungeonhub.model.skill_event.SkillEventJoinModel;
-import net.dungeonhub.model.skill_event.SkillEventModel;
-import net.dungeonhub.model.skill_event.SkillEventParticipantModel;
-import net.dungeonhub.model.skill_event.SkillEventParticipantUpdateModel;
-import net.dungeonhub.model.skill_event.SkillEventProfileSelectModel;
-import net.dungeonhub.model.skill_event.SkillEventUpdateModel;
+import net.dungeonhub.model.skill_event.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 
@@ -95,7 +84,7 @@ public class SkillEventController {
         }
 
         if (creationModel.getStartAt() == null || creationModel.getStartAt().isBefore(Instant.now())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The start time must not be in the past.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The start time (" + creationModel.getStartAt() + ") must not be in the past.");
         }
 
         if (creationModel.getDurationMinutes() <= 0
