@@ -9,8 +9,10 @@ import net.dungeonhub.enums.SkillEventStatus;
 import net.dungeonhub.model.skill_event.SkillEventParticipantUpdateModel;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.List;
@@ -57,10 +59,20 @@ public class SkillEventParticipantService {
                                                        @NotNull SkillEventParticipantUpdateModel updateModel) {
         // an initial profile selection is always allowed (the bot auto-selects one when the event
         // starts); changing an existing profile requires the event to not have started yet
-        if (updateModel.getSelectedProfileId() != null && (participant.getSelectedProfileId() == null
-                || (participant.getEvent().getStatus() == SkillEventStatus.Scheduled
-                && participant.getEvent().getStartAt().isAfter(Instant.now())))) {
-            participant.setSelectedProfileId(updateModel.getSelectedProfileId());
+        if (updateModel.getSelectedProfileId() != null) {
+            boolean initialSelection = participant.getSelectedProfileId() == null;
+            boolean changeAllowed = participant.getEvent().getStatus() == SkillEventStatus.Scheduled
+                    && participant.getEvent().getStartAt().isAfter(Instant.now());
+
+            if (!initialSelection && !changeAllowed
+                    && !participant.getSelectedProfileId().equals(updateModel.getSelectedProfileId())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "The profile can only be changed before the event starts.");
+            }
+
+            if (initialSelection || changeAllowed) {
+                participant.setSelectedProfileId(updateModel.getSelectedProfileId());
+            }
         }
 
         if (updateModel.getStartingXp() != null) {

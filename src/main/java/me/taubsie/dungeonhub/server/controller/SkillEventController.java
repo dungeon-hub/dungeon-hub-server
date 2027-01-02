@@ -9,6 +9,7 @@ import me.taubsie.dungeonhub.server.service.*;
 import net.dungeonhub.enums.SkillEventStatus;
 import net.dungeonhub.model.skill_event.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -146,7 +147,8 @@ public class SkillEventController {
                                                 Authentication authentication) {
         SkillEvent skillEvent = loadSkillEvent(serverId, id);
 
-        if (skillEvent.getStatus() != SkillEventStatus.Scheduled) {
+        if (skillEvent.getStatus() != SkillEventStatus.Scheduled
+                || !skillEvent.getStartAt().isAfter(Instant.now())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This event can't be joined anymore.");
         }
 
@@ -161,8 +163,14 @@ public class SkillEventController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You have already joined this event.");
         }
 
-        return skillEventParticipantService.join(skillEvent, user,
-                joinModel != null ? joinModel.getProfileId() : null).toModel();
+        try {
+            return skillEventParticipantService.join(skillEvent, user,
+                    joinModel != null ? joinModel.getProfileId() : null).toModel();
+        } catch (DataIntegrityViolationException exception) {
+            // concurrent join requests can both pass the existence check; the unique constraint
+            // then rejects one of them
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "You have already joined this event.");
+        }
     }
 
     @PostMapping("{id}/leave")
@@ -171,7 +179,8 @@ public class SkillEventController {
                                                  Authentication authentication) {
         SkillEvent skillEvent = loadSkillEvent(serverId, id);
 
-        if (skillEvent.getStatus() != SkillEventStatus.Scheduled) {
+        if (skillEvent.getStatus() != SkillEventStatus.Scheduled
+                || !skillEvent.getStartAt().isAfter(Instant.now())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You can only leave an event before it starts.");
         }
 
