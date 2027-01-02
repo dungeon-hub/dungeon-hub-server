@@ -115,6 +115,18 @@ public class SkillEventController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The duration is invalid.");
         }
 
+        if (updateModel.getName() != null && updateModel.getName().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The event name must not be empty.");
+        }
+
+        if (updateModel.getName() != null && updateModel.getName().length() > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The event name is too long.");
+        }
+
+        if (updateModel.getChannelId() != null && updateModel.getChannelId() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The announcement channel is invalid.");
+        }
+
         return skillEventService.update(skillEvent, updateModel).toModel();
     }
 
@@ -186,7 +198,8 @@ public class SkillEventController {
 
         if (updateModel.getSelectedProfileId() != null && participant.getSelectedProfileId() != null
                 && !participant.getSelectedProfileId().equals(updateModel.getSelectedProfileId())
-                && skillEvent.getStatus() != SkillEventStatus.Scheduled) {
+                && (skillEvent.getStatus() != SkillEventStatus.Scheduled
+                || !skillEvent.getStartAt().isAfter(Instant.now()))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "The profile can only be changed before the event starts.");
         }
@@ -206,7 +219,8 @@ public class SkillEventController {
                                                     @RequestBody SkillEventProfileSelectModel selectModel) {
         SkillEvent skillEvent = loadSkillEvent(serverId, id);
 
-        if (skillEvent.getStatus() != SkillEventStatus.Scheduled) {
+        if (skillEvent.getStatus() != SkillEventStatus.Scheduled
+                || !skillEvent.getStartAt().isAfter(Instant.now())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "The profile can only be changed before the event starts.");
         }

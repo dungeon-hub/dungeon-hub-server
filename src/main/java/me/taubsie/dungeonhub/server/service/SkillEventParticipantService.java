@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -55,9 +56,10 @@ public class SkillEventParticipantService {
     public @NotNull SkillEventParticipant updateResult(@NotNull SkillEventParticipant participant,
                                                        @NotNull SkillEventParticipantUpdateModel updateModel) {
         // an initial profile selection is always allowed (the bot auto-selects one when the event
-        // starts); changing an existing profile requires the event to still be scheduled
+        // starts); changing an existing profile requires the event to not have started yet
         if (updateModel.getSelectedProfileId() != null && (participant.getSelectedProfileId() == null
-                || participant.getEvent().getStatus() == SkillEventStatus.Scheduled)) {
+                || (participant.getEvent().getStatus() == SkillEventStatus.Scheduled
+                && participant.getEvent().getStartAt().isAfter(Instant.now())))) {
             participant.setSelectedProfileId(updateModel.getSelectedProfileId());
         }
 
