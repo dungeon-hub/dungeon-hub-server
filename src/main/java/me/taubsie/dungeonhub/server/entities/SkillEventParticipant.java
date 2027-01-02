@@ -70,11 +70,6 @@ public class SkillEventParticipant implements net.dungeonhub.structure.entity.En
     private Instant endingSnapshotAt;
 
     @Setter
-    @Nullable
-    @Column(name = "gained_xp")
-    private Double gainedXp;
-
-    @Setter
     @Enumerated
     @Column(name = "result_status", nullable = false)
     private SkillEventResultStatus resultStatus;
@@ -96,6 +91,6 @@ public class SkillEventParticipant implements net.dungeonhub.structure.entity.En
     @Override
     public @NotNull SkillEventParticipantModel toModel() {
         return new SkillEventParticipantModel(id, event.toModel(), user.toModel(), uuid, selectedProfileId, joinedAt,
-                startingXp, startingSnapshotAt, endingXp, endingSnapshotAt, gainedXp, resultStatus, resultReason);
+                startingXp, startingSnapshotAt, endingXp, endingSnapshotAt, resultStatus, resultReason);
     }
 }

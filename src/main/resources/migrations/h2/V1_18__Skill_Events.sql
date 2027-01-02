@@ -27,7 +27,6 @@ create table skill_event_participant
     starting_snapshot_at TIMESTAMP,
     ending_xp           DOUBLE,
     ending_snapshot_at  TIMESTAMP,
-    gained_xp           DOUBLE,
     result_status       INT                   NOT NULL,
     result_reason       INT,
     CONSTRAINT uk_skill_event_participant UNIQUE (event_id, user_id)

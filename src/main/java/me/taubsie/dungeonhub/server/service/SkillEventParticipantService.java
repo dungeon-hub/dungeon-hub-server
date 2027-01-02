@@ -75,10 +75,6 @@ public class SkillEventParticipantService {
             participant.setEndingSnapshotAt(updateModel.getEndingSnapshotAt());
         }
 
-        if (updateModel.getGainedXp() != null) {
-            participant.setGainedXp(updateModel.getGainedXp());
-        }
-
         if (updateModel.getResultStatus() != null) {
             participant.setResultStatus(updateModel.getResultStatus());
         }
