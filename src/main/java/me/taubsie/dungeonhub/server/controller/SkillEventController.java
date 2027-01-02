@@ -185,7 +185,8 @@ public class SkillEventController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         if (updateModel.getSelectedProfileId() != null && participant.getSelectedProfileId() != null
-                && !participant.getSelectedProfileId().equals(updateModel.getSelectedProfileId())) {
+                && !participant.getSelectedProfileId().equals(updateModel.getSelectedProfileId())
+                && skillEvent.getStatus() != SkillEventStatus.Scheduled) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "The profile can only be changed before the event starts.");
         }

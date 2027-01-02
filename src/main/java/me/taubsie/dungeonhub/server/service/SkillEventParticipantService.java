@@ -5,6 +5,7 @@ import me.taubsie.dungeonhub.server.entities.DiscordUser;
 import me.taubsie.dungeonhub.server.entities.SkillEvent;
 import me.taubsie.dungeonhub.server.entities.SkillEventParticipant;
 import me.taubsie.dungeonhub.server.repositories.SkillEventParticipantRepository;
+import net.dungeonhub.enums.SkillEventStatus;
 import net.dungeonhub.model.skill_event.SkillEventParticipantUpdateModel;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -53,9 +54,10 @@ public class SkillEventParticipantService {
 
     public @NotNull SkillEventParticipant updateResult(@NotNull SkillEventParticipant participant,
                                                        @NotNull SkillEventParticipantUpdateModel updateModel) {
-        // the profile can only be set initially; changing an existing profile is reserved for
-        // the scheduled-only profile endpoint
-        if (updateModel.getSelectedProfileId() != null && participant.getSelectedProfileId() == null) {
+        // an initial profile selection is always allowed (the bot auto-selects one when the event
+        // starts); changing an existing profile requires the event to still be scheduled
+        if (updateModel.getSelectedProfileId() != null && (participant.getSelectedProfileId() == null
+                || participant.getEvent().getStatus() == SkillEventStatus.Scheduled)) {
             participant.setSelectedProfileId(updateModel.getSelectedProfileId());
         }
 
